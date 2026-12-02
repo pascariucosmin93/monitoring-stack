@@ -1115,7 +1115,9 @@ groups:
             datasourceUid: prometheus
             model:
               editorMode: code
-              expr: 'label_replace(max by (namespace, job_name) (kube_job_status_failed), "service", "$1", "job_name", "(.*)")'
+              # Only Jobs started in the last hour: a failed Job object kept by
+              # failedJobsHistoryLimit must not keep this alert firing forever.
+              expr: 'label_replace(max by (namespace, job_name) (kube_job_status_failed > 0 and on (namespace, job_name) (time() - kube_job_status_start_time) < 3600), "service", "$1", "job_name", "(.*)")'
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
